@@ -109,10 +109,55 @@
         }
       }
 
+      function handleOverlayInput() {
+        const pressed = input.consumePressed();
+        for (let i = 0; i < pressed.length; i++) {
+          const ev = pressed[i];
+          if (ev.code === "KeyR") {
+            MA.Game.restartLevel();
+            return;
+          }
+          if (
+            (ev.code === "KeyP" || ev.code === "Escape") &&
+            state.screen === MA.SCREENS.PAUSED
+          ) {
+            state.screen = MA.SCREENS.PLAYING;
+            return;
+          }
+          if (ev.code === "Enter" || ev.code === "Space") {
+            if (state.screen === MA.SCREENS.TITLE) {
+              loadLevel(0, true);
+              return;
+            }
+            if (state.screen === MA.SCREENS.LEVEL_CLEAR) {
+              loadLevel(state.currentLevelIndex + 1, true);
+              return;
+            }
+            if (state.screen === MA.SCREENS.GAME_OVER) {
+              MA.Game.restartLevel();
+              return;
+            }
+          }
+          if (ev.key >= "1" && ev.key <= "5") {
+            loadLevel(Number(ev.key) - 1, true);
+            return;
+          }
+        }
+
+        const clicks = input.consumeClicks();
+        for (let i = 0; i < clicks.length; i++) {
+          const clk = clicks[i];
+          if (MA.RenderScreens && MA.RenderScreens.handleClick(state, clk.x, clk.y)) {
+            return;
+          }
+        }
+      }
+
       function updateSimulation(dt) {
         MA.RenderEnv.updateRain(state, dt);
 
         if (state.screen !== MA.SCREENS.PLAYING) {
+          handleOverlayInput();
           return;
         }
 
