@@ -101,6 +101,122 @@
           ctx.stroke();
         }
       }
+    },
+
+    drawLadders(ctx, level) {
+      if (!level) return;
+      for (let i = 0; i < level.ladders.length; i++) {
+        const lad = level.ladders[i];
+        const half = (lad.w || 34) * 0.5;
+        ctx.strokeStyle = "#8a6d46";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(lad.x - half + 4, lad.topY);
+        ctx.lineTo(lad.x - half + 4, lad.bottomY);
+        ctx.moveTo(lad.x + half - 4, lad.topY);
+        ctx.lineTo(lad.x + half - 4, lad.bottomY);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#c29b61";
+        ctx.lineWidth = 3;
+        for (let ry = lad.topY + 12; ry < lad.bottomY - 6; ry += 18) {
+          ctx.beginPath();
+          ctx.moveTo(lad.x - half + 4, ry);
+          ctx.lineTo(lad.x + half - 4, ry);
+          ctx.stroke();
+        }
+      }
+    },
+
+    drawRunoffChutes(ctx, state) {
+      const chutes = state.runoffChutes;
+      const now = performance.now() * 0.008;
+
+      for (let i = 0; i < chutes.length; i++) {
+        const c = chutes[i];
+        const left = c.x - c.width * 0.5;
+        const h = c.bottomY - c.topY;
+
+        // Faint stone sluice chute guide
+        ctx.fillStyle = "rgba(30, 52, 64, 0.35)";
+        ctx.fillRect(left, c.topY, c.width, h);
+
+        // Top nozzle stone lip
+        ctx.fillStyle = "#4b626e";
+        ctx.fillRect(left - 5, c.topY - 8, c.width + 10, 10);
+
+        if (c.state === "WARN") {
+          const pulse = 0.35 + 0.35 * Math.sin(now * 2.2);
+          ctx.fillStyle = `rgba(245, 185, 66, ${pulse * 0.35})`;
+          ctx.fillRect(left, c.topY, c.width, h);
+
+          ctx.strokeStyle = `rgba(245, 185, 66, ${0.5 + pulse * 0.5})`;
+          ctx.setLineDash([6, 6]);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(left + 2, c.topY + 2, c.width - 4, h - 4);
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "bold 11px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("RUNOFF!", c.x, c.topY - 13);
+        } else if (c.state === "ACTIVE") {
+          const grad = ctx.createLinearGradient(left, 0, left + c.width, 0);
+          grad.addColorStop(0, "rgba(56, 189, 248, 0.25)");
+          grad.addColorStop(0.5, "rgba(186, 230, 253, 0.88)");
+          grad.addColorStop(1, "rgba(56, 189, 248, 0.25)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(left, c.topY, c.width, h);
+
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+          ctx.lineWidth = 2;
+          for (let s = -1; s <= 1; s++) {
+            const sx = c.x + s * (c.width * 0.24);
+            const offset = (now * 34 + s * 18) % 36;
+            ctx.beginPath();
+            for (let y = c.topY + offset; y < c.bottomY - 12; y += 36) {
+              ctx.moveTo(sx, y);
+              ctx.lineTo(sx, Math.min(c.bottomY, y + 18));
+            }
+            ctx.stroke();
+          }
+        }
+      }
+    },
+
+    drawFloodwater(ctx, state) {
+      const m = state.monsoon;
+      const W = MA.CANVAS.WIDTH;
+      const H = MA.CANVAS.HEIGHT;
+      const waterY = m.waterY;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, waterY);
+      for (let x = 0; x <= W; x += 28) {
+        const wave = Math.sin(x * 0.025 + m.wavePhase) * 3.2;
+        ctx.lineTo(x, waterY + wave);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, waterY, 0, H);
+      grad.addColorStop(0, "rgba(34, 139, 173, 0.62)");
+      grad.addColorStop(1, "rgba(11, 51, 70, 0.88)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = MA.PALETTE.WATER_FOAM;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 28) {
+        const wave = Math.sin(x * 0.025 + m.wavePhase) * 3.2;
+        if (x === 0) ctx.moveTo(x, waterY + wave);
+        else ctx.lineTo(x, waterY + wave);
+      }
+      ctx.stroke();
+      ctx.restore();
     }
   };
 })(window);
