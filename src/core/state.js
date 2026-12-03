@@ -1,13 +1,46 @@
 (function (root) {
   const MA = (root.MonsoonAutoclave = root.MonsoonAutoclave || {});
+  const PROGRESS_KEY = "monsoon_autoclave_progress_v1";
+
+  MA.loadProgress = function () {
+    try {
+      const raw = root.localStorage && root.localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return {
+        unlockedLevels: Math.max(1, Math.min(5, Number(parsed.unlockedLevels) || 1)),
+        completedLevels: parsed.completedLevels || {},
+        levelBestTimes: parsed.levelBestTimes || {}
+      };
+    } catch (_err) {
+      return null;
+    }
+  };
+
+  MA.saveProgress = function (state) {
+    try {
+      if (!root.localStorage) return;
+      root.localStorage.setItem(
+        PROGRESS_KEY,
+        JSON.stringify({
+          unlockedLevels: state.unlockedLevels,
+          completedLevels: state.completedLevels,
+          levelBestTimes: state.levelBestTimes
+        })
+      );
+    } catch (_err) {
+      // Ignore storage errors in restricted environments
+    }
+  };
 
   MA.createInitialState = function () {
+    const saved = MA.loadProgress();
     return {
       screen: MA.SCREENS.TITLE,
       currentLevelIndex: 0,
-      unlockedLevels: 5,
-      completedLevels: {},
-      levelBestTimes: {},
+      unlockedLevels: saved ? saved.unlockedLevels : 1,
+      completedLevels: saved ? saved.completedLevels : {},
+      levelBestTimes: saved ? saved.levelBestTimes : {},
       elapsedLevelTime: 0,
       totalCampaignTime: 0,
       failReason: "",
@@ -43,6 +76,7 @@
     state.level = levelDef;
     state.elapsedLevelTime = 0;
     state.failReason = "";
+    state.activeHint = "";
     state.hoveredControlId = null;
     state.nearestControlId = null;
     state.particles = [];

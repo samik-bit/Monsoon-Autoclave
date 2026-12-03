@@ -14,9 +14,15 @@
       function loadLevel(index, startPlaying) {
         const list = MA.getLevelList();
         const safeIdx = Math.max(0, Math.min(list.length - 1, index));
+        if (startPlaying && safeIdx + 1 > state.unlockedLevels) {
+          MA.Sound.playBlocked();
+          state.activeHint = `Complete Level ${state.unlockedLevels} first to unlock Level ${safeIdx + 1}!`;
+          return false;
+        }
         state.currentLevelIndex = safeIdx;
         MA.buildLevelRuntime(state, MA.getLevelByIndex(safeIdx));
         state.screen = startPlaying ? MA.SCREENS.PLAYING : MA.SCREENS.TITLE;
+        return true;
       }
 
       MA.Game.loadLevel = loadLevel;
@@ -207,10 +213,15 @@
         if (autoResult.status === "WIN") {
           const lvNum = state.level.number;
           state.completedLevels[lvNum] = true;
+          const nextUnlock = Math.min(MA.getLevelList().length, lvNum + 1);
+          if (nextUnlock > state.unlockedLevels) {
+            state.unlockedLevels = nextUnlock;
+          }
           const prevBest = state.levelBestTimes[lvNum];
           if (!prevBest || state.elapsedLevelTime < prevBest) {
             state.levelBestTimes[lvNum] = state.elapsedLevelTime;
           }
+          MA.saveProgress(state);
           MA.Sound.playLevelWin();
           if (state.currentLevelIndex >= MA.getLevelList().length - 1) {
             state.screen = MA.SCREENS.CAMPAIGN_WIN;

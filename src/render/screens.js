@@ -22,20 +22,48 @@
     return { x, y, w, h };
   }
 
-  function addButton(ctx, rect, label, action, primary) {
-    activeButtons.push({ ...rect, action });
-    ctx.fillStyle = primary ? "#2ea972" : "#1c3644";
-    ctx.strokeStyle = primary ? "#6ee7b7" : "#64748b";
+  function addButton(ctx, rect, label, action, primary, disabled) {
+    activeButtons.push({ ...rect, action, disabled: Boolean(disabled) });
+    ctx.fillStyle = disabled ? "#132029" : primary ? "#2ea972" : "#1c3644";
+    ctx.strokeStyle = disabled ? "#334155" : primary ? "#6ee7b7" : "#64748b";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 8);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#f8fafc";
+    ctx.fillStyle = disabled ? "#64748b" : "#f8fafc";
     ctx.font = "bold 14px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(label, rect.x + rect.w * 0.5, rect.y + rect.h * 0.5 + 5);
+  }
+
+  function drawBulletBlock(ctx, x, y, w, h, title, titleColor, lines) {
+    ctx.fillStyle = "#132530";
+    ctx.strokeStyle = "rgba(148, 170, 181, 0.28)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = titleColor;
+    ctx.font = "bold 13px Segoe UI, sans-serif";
+    ctx.fillText(title, x + 16, y + 26);
+
+    let lineY = y + 52;
+    for (let i = 0; i < lines.length; i++) {
+      const item = lines[i];
+      ctx.fillStyle = titleColor;
+      ctx.font = "bold 12px Segoe UI, sans-serif";
+      ctx.fillText(item.heading, x + 16, lineY);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px Segoe UI, sans-serif";
+      ctx.fillText(item.detail, x + 16, lineY + 17);
+      lineY += 46;
+    }
   }
 
   MA.RenderScreens = {
@@ -43,6 +71,10 @@
       for (let i = 0; i < activeButtons.length; i++) {
         const b = activeButtons[i];
         if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+          if (b.disabled) {
+            MA.Sound.playBlocked();
+            return true;
+          }
           b.action(state);
           return true;
         }
@@ -56,59 +88,98 @@
 
       ctx.save();
       if (state.screen === MA.SCREENS.TITLE) {
-        const box = drawModalPanel(ctx, 640, 390, "#3dd68c");
+        const box = drawModalPanel(ctx, 920, 540, "#3dd68c");
         const cx = box.x + box.w * 0.5;
 
         ctx.textAlign = "center";
         ctx.fillStyle = "#3dd68c";
         ctx.font = "bold 12px Segoe UI, sans-serif";
-        ctx.fillText("CYCLE-DRIVEN TERRACE-SLUICE LOGIC", cx, box.y + 42);
+        ctx.fillText("CYCLE-DRIVEN TERRACE-SLUICE LOGIC", cx, box.y + 34);
 
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 36px Segoe UI, sans-serif";
-        ctx.fillText("MONSOON AUTOCLAVE", cx, box.y + 88);
+        ctx.font = "bold 32px Segoe UI, sans-serif";
+        ctx.fillText("MONSOON AUTOCLAVE", cx, box.y + 70);
 
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "14px Segoe UI, sans-serif";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "13px Segoe UI, sans-serif";
         ctx.fillText(
-          "Cycle steam valves to sterilize sealed trays within safe pressure bands.",
+          "Read the Steps to Play and Rules & Regulations before starting Stage 1.",
           cx,
-          box.y + 132
-        );
-        ctx.fillText(
-          "Watch the 10-second flood tide: lower levers submerge at high tide!",
-          cx,
-          box.y + 156
-        );
-        ctx.fillText(
-          "Avoid overflowing monsoon runoff chutes across 5 hillside paddy stages.",
-          cx,
-          box.y + 180
+          box.y + 94
         );
 
-        // Quick legend pills
+        const cardW = 422;
+        const cardH = 264;
+        const leftX = box.x + 28;
+        const rightX = box.x + box.w - 28 - cardW;
+        const cardY = box.y + 114;
+
+        drawBulletBlock(ctx, leftX, cardY, cardW, cardH, "STEPS TO PLAY", "#3dd68c", [
+          {
+            heading: "1. Set Lower Levers While Dry",
+            detail: "Use E / Space / Click on lower levers before tide rises."
+          },
+          {
+            heading: "2. Climb to Upper Terraces",
+            detail: "Move with A/D (Left/Right) & climb ladders with W/S."
+          },
+          {
+            heading: "3. Cycle Steam Valves",
+            detail: "Cycle OFF (0) -> LOW (+7.5) -> HIGH (+16) -> VENT (-15.5)."
+          },
+          {
+            heading: "4. Sterilize Every Sealed Tray",
+            detail: "Hold pressure inside the green band until trays hit 100%."
+          }
+        ]);
+
+        drawBulletBlock(ctx, rightX, cardY, cardW, cardH, "RULES & REGULATIONS", "#f5b942", [
+          {
+            heading: "1. Sequential Level Progression",
+            detail: "Only Level 1 starts unlocked; finish a stage to unlock next."
+          },
+          {
+            heading: "2. Safe Pressure Band & Seal Rule",
+            detail: "Trays only sterilize when sealed and inside green PSI."
+          },
+          {
+            heading: "3. Overpressure Burst Failure",
+            detail: "Sustaining >102 PSI ruptures the autoclave (Game Over)."
+          },
+          {
+            heading: "4. 10-Second Tide & Runoff Hazards",
+            detail: "Lower levers submerge every 10s; avoid flood & runoff."
+          }
+        ]);
+
+        // Controls strip inside modal
         ctx.fillStyle = "#162b36";
-        ctx.fillRect(box.x + 48, box.y + 208, box.w - 96, 68);
-        ctx.fillStyle = "#86efac";
-        ctx.font = "bold 12px Consolas, monospace";
-        ctx.fillText("VALVE CYCLE:  OFF (0)  ->  LOW (+7.5)  ->  HIGH (+16)  ->  VENT (-15.5)", cx, box.y + 234);
+        ctx.fillRect(box.x + 28, box.y + 394, box.w - 56, 44);
+        ctx.textAlign = "center";
         ctx.fillStyle = "#7dd3fc";
-        ctx.fillText("CONTROLS:  WASD/Arrows Move & Climb  |  E / Space / Click Interact  |  R Restart", cx, box.y + 258);
+        ctx.font = "bold 12px Consolas, monospace";
+        ctx.fillText(
+          "CONTROLS: WASD / Arrows Move & Climb  |  E / Space / Click Interact  |  Q / Right-Click Reverse  |  R Restart",
+          cx,
+          box.y + 421
+        );
 
         addButton(
           ctx,
-          { x: cx - 190, y: box.y + 305, w: 180, h: 46 },
-          "Start Stage 1",
+          { x: cx - 195, y: box.y + 462, w: 185, h: 46 },
+          "Start Level 1",
           () => MA.Game.loadLevel(0, true),
-          true
+          true,
+          false
         );
         addButton(
           ctx,
-          { x: cx + 10, y: box.y + 305, w: 180, h: 46 },
+          { x: cx + 10, y: box.y + 462, w: 185, h: 46 },
           "Select Level (1-5)",
           () => {
             state.screen = MA.SCREENS.LEVEL_SELECT;
           },
+          false,
           false
         );
       } else if (state.screen === MA.SCREENS.LEVEL_SELECT) {
@@ -123,11 +194,12 @@
         for (let i = 0; i < levels.length; i++) {
           const lv = levels[i];
           const rowY = box.y + 78 + i * 58;
+          const unlocked = lv.number <= state.unlockedLevels;
           const done = Boolean(state.completedLevels[lv.number]);
           const best = state.levelBestTimes[lv.number];
 
-          ctx.fillStyle = "#152935";
-          ctx.strokeStyle = done ? "#3dd68c" : "#334155";
+          ctx.fillStyle = unlocked ? "#152935" : "#101c24";
+          ctx.strokeStyle = !unlocked ? "#1e293b" : done ? "#3dd68c" : "#334155";
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.roundRect(box.x + 36, rowY, box.w - 72, 48, 8);
@@ -135,14 +207,22 @@
           ctx.stroke();
 
           ctx.textAlign = "left";
-          ctx.fillStyle = done ? "#3dd68c" : "#f5b942";
+          ctx.fillStyle = !unlocked ? "#64748b" : done ? "#3dd68c" : "#f5b942";
           ctx.font = "bold 14px Segoe UI, sans-serif";
-          ctx.fillText(`Level ${lv.number}: ${lv.name}`, box.x + 54, rowY + 21);
+          ctx.fillText(
+            unlocked ? `Level ${lv.number}: ${lv.name}` : `Level ${lv.number}: ${lv.name}  [LOCKED]`,
+            box.x + 54,
+            rowY + 21
+          );
 
-          ctx.fillStyle = "#94a3b8";
+          ctx.fillStyle = !unlocked ? "#475569" : "#94a3b8";
           ctx.font = "12px Segoe UI, sans-serif";
           ctx.fillText(
-            best ? `${lv.subtitle}  |  Best: ${best.toFixed(1)}s` : lv.subtitle,
+            !unlocked
+              ? `Complete Level ${lv.number - 1} to unlock this stage.`
+              : best
+              ? `${lv.subtitle}  |  Best: ${best.toFixed(1)}s`
+              : lv.subtitle,
             box.x + 54,
             rowY + 39
           );
@@ -150,9 +230,10 @@
           addButton(
             ctx,
             { x: box.x + box.w - 152, y: rowY + 7, w: 102, h: 34 },
-            done ? "Replay" : "Play",
+            !unlocked ? "Locked" : done ? "Replay" : "Play",
             () => MA.Game.loadLevel(i, true),
-            done
+            done,
+            !unlocked
           );
         }
 
@@ -163,6 +244,7 @@
           () => {
             state.screen = MA.SCREENS.TITLE;
           },
+          false,
           false
         );
       } else if (state.screen === MA.SCREENS.PAUSED) {
