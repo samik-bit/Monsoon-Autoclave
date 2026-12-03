@@ -1,0 +1,38 @@
+(function (root) {
+  const MA = (root.MonsoonAutoclave = root.MonsoonAutoclave || {});
+
+  MA.Autoclave = {
+    computeNetFlow(state, ac) {
+      let inflow = 0;
+      for (let i = 0; i < state.valves.length; i++) {
+        const valve = state.valves[i];
+        if (!MA.Controls.isValveActiveForAutoclave(state, valve, ac.id)) {
+          continue;
+        }
+        const spec = MA.Controls.getValveSpec(valve);
+        inflow += spec.rate * valve.flowScale;
+      }
+
+      const coolingBase = ac.sealed
+        ? MA.AUTOCLAVE.PASSIVE_COOLING_SEALED
+        : MA.AUTOCLAVE.PASSIVE_COOLING_UNSEALED;
+      const pressureFactor = Math.min(1, ac.pressure / 20);
+      return inflow - coolingBase * pressureFactor;
+    },
+
+    updateThermodynamics(state, dt) {
+      for (let i = 0; i < state.autoclaves.length; i++) {
+        const ac = state.autoclaves[i];
+        ac.netFlow = this.computeNetFlow(state, ac);
+        ac.pressure = Math.max(
+          MA.AUTOCLAVE.MIN_PSI,
+          Math.min(MA.AUTOCLAVE.MAX_PSI, ac.pressure + ac.netFlow * dt)
+        );
+        ac.inSafeBand = ac.pressure >= ac.safeMin && ac.pressure <= ac.safeMax;
+        if (ac.inSafeBand && ac.sealed && !ac.sterilized) {
+          ac.steamPulse += dt * 4.5;
+        }
+      }
+    }
+  };
+})(window);
