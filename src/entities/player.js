@@ -94,6 +94,50 @@
 
       MA.Collision.clampToBounds(player);
       player.animTime += dt * (Math.abs(player.vx) > 15 || Math.abs(player.vy) > 15 ? 8 : 2);
+      this.updateControlTargeting(state);
+    },
+
+    updateControlTargeting(state) {
+      const player = state.player;
+      const cx = player.x + player.w * 0.5;
+      const cy = player.y + player.h * 0.5;
+      const controls = state.valves.concat(state.levers);
+
+      let nearest = null;
+      let nearestDist = Infinity;
+      for (let i = 0; i < controls.length; i++) {
+        const ctrl = controls[i];
+        const d = MA.Collision.distanceBetween(cx, cy, ctrl.x, ctrl.y);
+        if (d <= MA.PHYSICS.INTERACT_RADIUS && d < nearestDist) {
+          nearestDist = d;
+          nearest = ctrl;
+        }
+      }
+      state.nearestControlId = nearest ? nearest.id : null;
+    },
+
+    getControlAtPoint(state, px, py) {
+      const controls = state.valves.concat(state.levers);
+      for (let i = 0; i < controls.length; i++) {
+        const ctrl = controls[i];
+        if (MA.Collision.pointInCircle(px, py, ctrl.x, ctrl.y, 28)) {
+          return ctrl;
+        }
+      }
+      return null;
+    },
+
+    isWithinInteractRange(player, ctrl) {
+      const cx = player.x + player.w * 0.5;
+      const cy = player.y + player.h * 0.5;
+      return MA.Collision.distanceBetween(cx, cy, ctrl.x, ctrl.y) <= MA.PHYSICS.INTERACT_RADIUS + 10;
+    },
+
+    getPose(player) {
+      if (player.knockbackTimer > 0) return "stun";
+      if (player.onLadder) return "climb";
+      if (Math.abs(player.vx) > 20) return "walk";
+      return "idle";
     }
   };
 })(window);
