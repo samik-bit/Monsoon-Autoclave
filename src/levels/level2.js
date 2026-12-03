@@ -98,6 +98,31 @@
         targets: ["ac2"]
       }
     ],
-    runoffChutes: []
+    runoffChutes: [
+      {
+        id: "r2_1",
+        x: 470,
+        topY: 135,
+        bottomY: 525,
+        width: 42,
+        period: 7.5,
+        offset: 1.5,
+        warnDuration: 1.7,
+        activeDuration: 2.2,
+        pushDir: -1
+      },
+      {
+        id: "r2_2",
+        x: 650,
+        topY: 135,
+        bottomY: 525,
+        width: 42,
+        period: 7.5,
+        offset: 5.2,
+        warnDuration: 1.7,
+        activeDuration: 2.2,
+        pushDir: 1
+      }
+    ]
   };
 })(window);
