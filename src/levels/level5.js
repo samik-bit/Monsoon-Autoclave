@@ -143,6 +143,44 @@
         targets: ["ac2", "ac3"]
       }
     ],
-    runoffChutes: []
+    runoffChutes: [
+      {
+        id: "r5_1",
+        x: 410,
+        topY: 110,
+        bottomY: 525,
+        width: 40,
+        period: 6.0,
+        offset: 0.4,
+        warnDuration: 1.4,
+        activeDuration: 2.1,
+        pushDir: -1
+      },
+      {
+        id: "r5_2",
+        x: 560,
+        topY: 110,
+        bottomY: 525,
+        width: 44,
+        period: 5.8,
+        offset: 2.8,
+        warnDuration: 1.4,
+        activeDuration: 2.1,
+        pushDir: 1,
+        suppressedBy: "l_spill"
+      },
+      {
+        id: "r5_3",
+        x: 710,
+        topY: 110,
+        bottomY: 525,
+        width: 40,
+        period: 6.0,
+        offset: 4.5,
+        warnDuration: 1.4,
+        activeDuration: 2.1,
+        pushDir: 1
+      }
+    ]
   };
 })(window);
