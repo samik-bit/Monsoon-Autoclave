@@ -68,10 +68,65 @@
       }
     },
 
+    flipLever(state, lever) {
+      if (lever.submerged) {
+        MA.Sound.playBlocked();
+        state.activeHint = `${lever.label} submerged! Wait for low tide (10s cycle).`;
+        return false;
+      }
+
+      lever.active = !lever.active;
+      lever.flipAnim = 1.0;
+      state.stats.leverFlips += 1;
+      if (state.player) {
+        state.player.interactFlash = 0.25;
+      }
+
+      MA.Sound.playLeverFlip(lever.active);
+      this.applyLeverRole(state, lever);
+      return true;
+    },
+
+    applyLeverRole(state, lever) {
+      if (lever.role === "clamp") {
+        for (let i = 0; i < state.autoclaves.length; i++) {
+          const ac = state.autoclaves[i];
+          if (lever.targets.includes(ac.id)) {
+            ac.sealed = lever.active;
+          }
+        }
+        state.activeHint = `${lever.label}: Tray Seal ${lever.active ? "LOCKED" : "OPEN"}`;
+      } else if (lever.role === "divert") {
+        const route = lever.active ? lever.routeB : lever.routeA;
+        state.activeHint = `${lever.label}: Steam routed to Bank ${route}`;
+      } else if (lever.role === "drain") {
+        if (lever.active) {
+          state.monsoon.spillwayTimer = 7.5;
+          state.activeHint = `${lever.label}: Spillway OPEN — flood crest lowered!`;
+          this.spawnSteamBurst(state, lever.x, lever.y, 8, "#38bdf8");
+        } else {
+          state.monsoon.spillwayTimer = 0;
+          state.activeHint = `${lever.label}: Spillway CLOSED`;
+        }
+      }
+    },
+
+    interactById(state, controlId, dir) {
+      const valve = state.valves.find((v) => v.id === controlId);
+      if (valve) return this.cycleValve(state, valve, dir || 1);
+      const lever = state.levers.find((l) => l.id === controlId);
+      if (lever) return this.flipLever(state, lever);
+      return false;
+    },
+
     updateAnimations(state, dt) {
       for (let i = 0; i < state.valves.length; i++) {
         const v = state.valves[i];
         if (v.spinAnim > 0) v.spinAnim = Math.max(0, v.spinAnim - dt * 4);
+      }
+      for (let i = 0; i < state.levers.length; i++) {
+        const l = state.levers[i];
+        if (l.flipAnim > 0) l.flipAnim = Math.max(0, l.flipAnim - dt * 5);
       }
     }
   };
