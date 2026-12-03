@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monsoon Autoclave — Terrace-Sluice Logic</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <main class="viewport-shell">
+    <header class="game-header">
+      <div class="brand">
+        <span class="brand-badge">LOGIC</span>
+        <h1>Monsoon Autoclave</h1>
+      </div>
+      <div class="header-controls">
+        <button id="btn-mute" class="ctrl-btn" type="button" title="Toggle Audio (M)">Audio: On</button>
+        <button id="btn-pause" class="ctrl-btn" type="button" title="Pause / Resume (P)">Pause</button>
+        <button id="btn-restart" class="ctrl-btn" type="button" title="Restart Level (R)">Restart</button>
+        <button id="btn-levels" class="ctrl-btn" type="button" title="Level Select">Levels</button>
+      </div>
+    </header>
+
+    <section class="canvas-stage" aria-label="Monsoon Autoclave Playfield">
+      <canvas id="game-canvas" width="1120" height="660"></canvas>
+    </section>
+
+    <footer class="control-strip">
+      <span><kbd>A</kbd><kbd>D</kbd> / <kbd>&larr;</kbd><kbd>&rarr;</kbd> Move</span>
+      <span><kbd>W</kbd><kbd>S</kbd> / <kbd>&uarr;</kbd><kbd>&darr;</kbd> Climb Steps</span>
+      <span><kbd>E</kbd> / <kbd>Space</kbd> / Click: Cycle Valve or Flip Lever</span>
+      <span><kbd>Q</kbd> / Right-Click: Reverse Cycle</span>
+      <span><kbd>R</kbd> Instant Restart</span>
+    </footer>
+  </main>
+
+  <!-- Core & Engine -->
+  <script defer src="src/core/constants.js"></script>
+  <script defer src="src/core/state.js"></script>
+  <script defer src="src/audio/sound.js"></script>
+  <script defer src="src/core/input.js"></script>
+  <script defer src="src/engine/collision.js"></script>
+  <script defer src="src/entities/player.js"></script>
+  <script defer src="src/entities/controls.js"></script>
+  <script defer src="src/entities/autoclave.js"></script>
+  <script defer src="src/engine/monsoon.js"></script>
+  <script defer src="src/engine/runoff.js"></script>
+
+  <!-- Renderers -->
+  <script defer src="src/render/environment.js"></script>
+  <script defer src="src/render/entities.js"></script>
+  <script defer src="src/render/hud.js"></script>
+  <script defer src="src/render/screens.js"></script>
+
+  <!-- Levels & Boot -->
+  <script defer src="src/levels/level1.js"></script>
+  <script defer src="src/levels/level2.js"></script>
+  <script defer src="src/levels/level3.js"></script>
+  <script defer src="src/levels/level4.js"></script>
+  <script defer src="src/levels/level5.js"></script>
+  <script defer src="src/levels/index.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>
