@@ -43,6 +43,7 @@
     state.level = levelDef;
     state.elapsedLevelTime = 0;
     state.failReason = "";
+    state.activeHint = "";
     state.hoveredControlId = null;
     state.nearestControlId = null;
     state.particles = [];
