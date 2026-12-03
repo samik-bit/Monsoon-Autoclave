@@ -146,6 +146,187 @@
         ctx.font = "bold 10px Consolas, monospace";
         ctx.fillText(`${Math.round(ac.pressure)} PSI`, cx, gy - 4);
       }
+    },
+
+    drawValves(ctx, state) {
+      for (let i = 0; i < state.valves.length; i++) {
+        const v = state.valves[i];
+        const spec = MA.Controls.getValveSpec(v);
+        const isTarget =
+          state.nearestControlId === v.id || state.hoveredControlId === v.id;
+
+        ctx.save();
+        ctx.translate(v.x, v.y);
+
+        if (isTarget) {
+          ctx.strokeStyle = v.submerged ? "#f87171" : "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Valve wheel
+        ctx.rotate(spec.angle + v.spinAnim * Math.PI * 0.5);
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = v.submerged ? "#64748b" : spec.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Wheel spokes
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-13, 0);
+        ctx.lineTo(13, 0);
+        ctx.moveTo(0, -13);
+        ctx.lineTo(0, 13);
+        ctx.stroke();
+        ctx.restore();
+
+        // Label and state pill
+        ctx.textAlign = "center";
+        ctx.font = "bold 10px Segoe UI, sans-serif";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(v.label, v.x, v.y - 24);
+
+        ctx.fillStyle = v.submerged ? "#f87171" : spec.color;
+        ctx.font = "bold 10px Consolas, monospace";
+        ctx.fillText(v.submerged ? "SUBMERGED" : spec.label, v.x, v.y + 28);
+      }
+    },
+
+    drawLevers(ctx, state) {
+      for (let i = 0; i < state.levers.length; i++) {
+        const l = state.levers[i];
+        const isTarget =
+          state.nearestControlId === l.id || state.hoveredControlId === l.id;
+
+        ctx.save();
+        ctx.translate(l.x, l.y);
+
+        if (isTarget) {
+          ctx.strokeStyle = l.submerged ? "#f87171" : "#f5b942";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, -6, 25, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Base bracket
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(-14, 2, 28, 10);
+
+        // Lever arm
+        const tilt = l.active ? 0.52 : -0.52;
+        ctx.rotate(tilt);
+        ctx.strokeStyle = l.submerged ? "#64748b" : "#e2e8f0";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 4);
+        ctx.lineTo(0, -22);
+        ctx.stroke();
+
+        // Lever knob
+        ctx.fillStyle = l.submerged
+          ? "#ef4444"
+          : l.active
+          ? "#3dd68c"
+          : "#f5b942";
+        ctx.beginPath();
+        ctx.arc(0, -24, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Text readout
+        ctx.textAlign = "center";
+        ctx.font = "bold 10px Segoe UI, sans-serif";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(l.label, l.x, l.y - 34);
+
+        let stateLabel = l.active ? "ON" : "OFF";
+        if (l.role === "divert") {
+          stateLabel = `ROUTE ${l.active ? l.routeB : l.routeA}`;
+        } else if (l.role === "clamp") {
+          stateLabel = l.active ? "SEALED" : "OPEN";
+        } else if (l.role === "drain") {
+          stateLabel = l.active ? "DRAINING" : "CLOSED";
+        }
+
+        ctx.fillStyle = l.submerged
+          ? "#fca5a5"
+          : l.active
+          ? "#3dd68c"
+          : "#fcd34d";
+        ctx.font = "bold 10px Consolas, monospace";
+        ctx.fillText(l.submerged ? "SUBMERGED" : stateLabel, l.x, l.y + 24);
+      }
+    },
+
+    drawPlayer(ctx, state) {
+      const p = state.player;
+      if (!p) return;
+      if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 14) % 2 === 0) {
+        return;
+      }
+
+      const pose = MA.Player.getPose(p);
+      const cx = p.x + p.w * 0.5;
+      const stride = pose === "walk" || pose === "climb" ? Math.sin(p.animTime) * 4 : 0;
+
+      ctx.save();
+      ctx.translate(cx, p.y);
+
+      // Boots / legs
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-9 + stride * 0.4, p.h - 12, 7, 12);
+      ctx.fillRect(2 - stride * 0.4, p.h - 12, 7, 12);
+
+      // Monsoon raincoat torso
+      ctx.fillStyle = p.interactFlash > 0 ? "#fde047" : "#f59e0b";
+      ctx.beginPath();
+      ctx.roundRect(-11, 13, 22, 21, 5);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = "#f1c27d";
+      ctx.beginPath();
+      ctx.arc(0, 9, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Paddy brimmed hat
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath();
+      ctx.moveTo(-14, 5);
+      ctx.lineTo(14, 5);
+      ctx.lineTo(7, -4);
+      ctx.lineTo(-7, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Visor eye indicator showing facing
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(p.facing > 0 ? 3 : -6, 7, 3, 3);
+
+      ctx.restore();
+    },
+
+    drawParticles(ctx, state) {
+      for (let i = 0; i < state.particles.length; i++) {
+        const pt = state.particles[i];
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
   };
 })(window);
