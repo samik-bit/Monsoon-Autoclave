@@ -38,9 +38,50 @@
       keys.clear();
     }
 
+    function toCanvasCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = MA.CANVAS.WIDTH / Math.max(1, rect.width);
+      const scaleY = MA.CANVAS.HEIGHT / Math.max(1, rect.height);
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function onMouseMove(e) {
+      const pos = toCanvasCoords(e.clientX, e.clientY);
+      mouse.x = pos.x;
+      mouse.y = pos.y;
+      mouse.inside = true;
+    }
+
+    function onMouseLeave() {
+      mouse.inside = false;
+    }
+
+    function onMouseDown(e) {
+      MA.Sound.unlock();
+      const pos = toCanvasCoords(e.clientX, e.clientY);
+      mouse.x = pos.x;
+      mouse.y = pos.y;
+      mouse.clicks.push({
+        x: pos.x,
+        y: pos.y,
+        button: e.button
+      });
+    }
+
+    function onContextMenu(e) {
+      e.preventDefault();
+    }
+
     root.addEventListener("keydown", onKeyDown);
     root.addEventListener("keyup", onKeyUp);
     root.addEventListener("blur", onBlur);
+    canvas.addEventListener("mousemove", onMouseMove);
+    canvas.addEventListener("mouseleave", onMouseLeave);
+    canvas.addEventListener("mousedown", onMouseDown);
+    canvas.addEventListener("contextmenu", onContextMenu);
 
     return {
       isDown(code) {
@@ -69,6 +110,10 @@
         root.removeEventListener("keydown", onKeyDown);
         root.removeEventListener("keyup", onKeyUp);
         root.removeEventListener("blur", onBlur);
+        canvas.removeEventListener("mousemove", onMouseMove);
+        canvas.removeEventListener("mouseleave", onMouseLeave);
+        canvas.removeEventListener("mousedown", onMouseDown);
+        canvas.removeEventListener("contextmenu", onContextMenu);
       }
     };
   };
