@@ -51,6 +51,35 @@
         player.vy = 0;
         player.onGround = true;
       }
+    },
+
+    aabbOverlap(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    },
+
+    pointInCircle(px, py, cx, cy, radius) {
+      const dx = px - cx;
+      const dy = py - cy;
+      return dx * dx + dy * dy <= radius * radius;
+    },
+
+    distanceBetween(ax, ay, bx, by) {
+      return Math.hypot(bx - ax, by - ay);
+    },
+
+    applyRunoffKnockback(player, pushDir) {
+      player.vx = pushDir * 290;
+      player.vy = -170;
+      player.onGround = false;
+      player.onLadder = false;
+      player.knockbackTimer = MA.PHYSICS.KNOCKBACK_DURATION;
+      player.invulnTimer = MA.PHYSICS.INVULN_DURATION;
+      player.targetMoveX = null;
     }
   };
 })(window);
