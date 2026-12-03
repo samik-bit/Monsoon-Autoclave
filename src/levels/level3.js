@@ -113,6 +113,32 @@
         initialActive: false
       }
     ],
-    runoffChutes: []
+    runoffChutes: [
+      {
+        id: "r3_1",
+        x: 455,
+        topY: 120,
+        bottomY: 525,
+        width: 44,
+        period: 6.8,
+        offset: 0.8,
+        warnDuration: 1.5,
+        activeDuration: 2.3,
+        pushDir: -1
+      },
+      {
+        id: "r3_2",
+        x: 685,
+        topY: 120,
+        bottomY: 525,
+        width: 44,
+        period: 6.8,
+        offset: 4.2,
+        warnDuration: 1.5,
+        activeDuration: 2.3,
+        pushDir: 1,
+        suppressedBy: "l_drain"
+      }
+    ]
   };
 })(window);
