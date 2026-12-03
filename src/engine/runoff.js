@@ -47,6 +47,54 @@
           state.particles.splice(i, 1);
         }
       }
+    },
+
+    checkCollisions(state) {
+      const player = state.player;
+      if (!player || player.invulnTimer > 0) return null;
+
+      const pBox = {
+        x: player.x + 2,
+        y: player.y + 4,
+        w: player.w - 4,
+        h: player.h - 4
+      };
+
+      for (let i = 0; i < state.runoffChutes.length; i++) {
+        const chute = state.runoffChutes[i];
+        if (chute.state !== "ACTIVE") continue;
+
+        const cBox = {
+          x: chute.x - chute.width * 0.5,
+          y: chute.topY,
+          w: chute.width,
+          h: chute.bottomY - chute.topY
+        };
+
+        if (MA.Collision.aabbOverlap(pBox, cBox)) {
+          MA.Collision.applyRunoffKnockback(player, chute.pushDir);
+          player.floodExposure = Math.min(100, player.floodExposure + 36);
+          state.stats.runoffHits += 1;
+          MA.Sound.playRunoffHit();
+          MA.Controls.spawnSteamBurst(
+            state,
+            player.x + player.w * 0.5,
+            player.y + player.h * 0.5,
+            10,
+            "#7dd3fc"
+          );
+          state.activeHint = "Swept by overflowing monsoon runoff! Reposition!";
+
+          if (player.floodExposure >= 100) {
+            return {
+              status: "FAIL",
+              reason: "Swept away by overflowing monsoon runoff!"
+            };
+          }
+          break;
+        }
+      }
+      return null;
     }
   };
 })(window);
