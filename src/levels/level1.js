@@ -66,6 +66,33 @@
         targets: ["ac1"]
       }
     ],
-    runoffChutes: []
+    runoffChutes: [],
+    guides: [
+      {
+        x: 560,
+        y: 445,
+        text: "Step 1: Flip SEAL-A lever [E/Click] before the 10s surge!",
+        condition: (s) => s.autoclaves[0] && !s.autoclaves[0].sealed
+      },
+      {
+        x: 430,
+        y: 112,
+        text: "Step 2: Climb up & cycle VALVE-1 to LOW/HIGH to enter green band",
+        condition: (s) =>
+          s.autoclaves[0] &&
+          s.autoclaves[0].sealed &&
+          !s.autoclaves[0].inSafeBand &&
+          s.autoclaves[0].pressure < s.autoclaves[0].safeMin
+      },
+      {
+        x: 650,
+        y: 112,
+        text: "Step 3: Cycle to OFF or VENT to hold 55-85 PSI until 100%!",
+        condition: (s) =>
+          s.autoclaves[0] &&
+          (s.autoclaves[0].inSafeBand ||
+            s.autoclaves[0].pressure > s.autoclaves[0].safeMax)
+      }
+    ]
   };
 })(window);
