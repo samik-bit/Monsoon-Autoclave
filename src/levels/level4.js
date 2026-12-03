@@ -32,9 +32,9 @@
         label: "TRAY-A",
         x: 165,
         y: 141,
-        safeMin: 58,
-        safeMax: 84,
-        targetHold: 7.5,
+        safeMin: 60,
+        safeMax: 82,
+        targetHold: 8.0,
         initialPressure: 24,
         initialSealed: false
       },
@@ -43,9 +43,9 @@
         label: "TRAY-B",
         x: 518,
         y: 141,
-        safeMin: 58,
-        safeMax: 84,
-        targetHold: 7.5,
+        safeMin: 60,
+        safeMax: 82,
+        targetHold: 8.0,
         initialPressure: 34,
         initialSealed: false
       },
@@ -54,9 +54,9 @@
         label: "TRAY-C",
         x: 870,
         y: 141,
-        safeMin: 58,
-        safeMax: 84,
-        targetHold: 7.5,
+        safeMin: 60,
+        safeMax: 82,
+        targetHold: 8.0,
         initialPressure: 20,
         initialSealed: false
       }
@@ -119,6 +119,31 @@
         targets: ["ac3"]
       }
     ],
-    runoffChutes: []
+    runoffChutes: [
+      {
+        id: "r4_1",
+        x: 375,
+        topY: 115,
+        bottomY: 525,
+        width: 44,
+        period: 6.2,
+        offset: 0.6,
+        warnDuration: 1.4,
+        activeDuration: 2.2,
+        pushDir: -1
+      },
+      {
+        id: "r4_2",
+        x: 745,
+        topY: 115,
+        bottomY: 525,
+        width: 44,
+        period: 6.2,
+        offset: 3.7,
+        warnDuration: 1.4,
+        activeDuration: 2.2,
+        pushDir: 1
+      }
+    ]
   };
 })(window);
