@@ -61,6 +61,54 @@
       if (!prevWarn && m.surgeWarning) {
         MA.Sound.playSurgeWarning();
       }
+    },
+
+    updateSubmergence(state, dt) {
+      const waterY = state.monsoon.waterY;
+      const level = state.level;
+      const submergeDepthPenalty =
+        level && level.submergeHazardRate !== undefined
+          ? level.submergeHazardRate
+          : MA.MONSOON.SUBMERGE_DAMAGE_RATE;
+
+      for (let i = 0; i < state.levers.length; i++) {
+        const lever = state.levers[i];
+        lever.submerged = waterY <= lever.y + 4;
+      }
+
+      for (let i = 0; i < state.valves.length; i++) {
+        const valve = state.valves[i];
+        valve.submerged = waterY <= valve.y + 4;
+      }
+
+      const player = state.player;
+      if (!player) return null;
+
+      const waistY = player.y + player.h * 0.48;
+      player.inWater = waterY < player.y + player.h - 4;
+
+      if (waterY <= waistY) {
+        player.floodExposure = Math.min(
+          100,
+          player.floodExposure + submergeDepthPenalty * dt
+        );
+        if (Math.random() < dt * 6) {
+          MA.Controls.spawnSteamBurst(state, player.x + player.w * 0.5, waterY, 1, "#7dd3fc");
+        }
+      } else {
+        player.floodExposure = Math.max(
+          0,
+          player.floodExposure - MA.MONSOON.EXPOSURE_RECOVERY_RATE * dt
+        );
+      }
+
+      if (player.floodExposure >= 100) {
+        return {
+          status: "FAIL",
+          reason: "Submerged in rising monsoon tide on the lower sluice terrace!"
+        };
+      }
+      return null;
     }
   };
 })(window);
